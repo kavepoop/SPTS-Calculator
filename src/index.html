@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SPTS Calculator</title>
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --surface: #131823;
+      --surface-2: #1a2130;
+      --border: #252f45;
+      --text: #e6ecf5;
+      --muted: #8b9bb4;
+      --accent: #ff4d4d;
+      --accent-glow: rgba(255, 77, 77, 0.25);
+      --danger: #ff5c72;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top, #151c2c 0%, var(--bg) 60%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 24px 16px 48px;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 820px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    header h1 {
+      font-size: 1.9rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    header h1 span {
+      color: var(--accent);
+      text-shadow: 0 0 18px var(--accent-glow);
+    }
+
+    header p {
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin-top: 6px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      background: var(--surface);
+      padding: 6px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 10px 14px;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--surface-2);
+      color: var(--text);
+      box-shadow: 0 0 0 1px var(--accent), 0 0 14px var(--accent-glow);
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      margin-bottom: 18px;
+    }
+
+    .stat-selector {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .stat-btn {
+      padding: 12px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: 0.2s ease;
+      text-align: center;
+    }
+
+    .stat-btn span {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 500;
+      opacity: 0.8;
+      margin-top: 2px;
+    }
+
+    .stat-btn.active {
+      color: var(--text);
+      border-color: var(--accent);
+      box-shadow: 0 0 16px var(--accent-glow);
+    }
+
+    .interval-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-glow);
+      border: 1px solid var(--accent);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 16px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field.full {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      font-size: 0.85rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    input {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 1rem;
+      outline: none;
+      transition: border-color 0.2s ease;
+    }
+
+    input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+
+    .hint {
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    .eta-box {
+      text-align: center;
+      padding: 18px;
+      border-radius: 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+
+    .eta-label {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+    }
+
+    .eta-value {
+      font-size: 1.9rem;
+      font-weight: 800;
+      color: var(--accent);
+      text-shadow: 0 0 18px var(--accent-glow);
+      margin-top: 4px;
+      word-break: break-word;
+    }
+
+    .progress-wrap {
+      margin-bottom: 18px;
+    }
+
+    .progress-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .progress-bar {
+      height: 10px;
+      background: var(--bg);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      box-shadow: 0 0 12px var(--accent-glow);
+      transition: width 0.25s ease;
+    }
+
+    .rates-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .rate-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      text-align: center;
+    }
+
+    .rate-item .k {
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .rate-item .v {
+      font-size: 0.98rem;
+      font-weight: 700;
+      margin-top: 3px;
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      padding: 10px 16px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+
+    .btn:hover {
+      border-color: var(--accent);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #0b0e14;
+      font-weight: 700;
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.08);
+    }
+
+    .btn-danger {
+      color: var(--danger);
+      border-color: rgba(255, 92, 114, 0.35);
+      background: transparent;
+      padding: 6px 10px;
+      font-size: 0.8rem;
+    }
+
+    .goal-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 14px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .goal-info h3 {
+      font-size: 0.98rem;
+      margin-bottom: 4px;
+    }
+
+    .goal-info p {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .goal-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      padding: 28px 12px;
+      font-size: 0.92rem;
+    }
+
+    .hidden { display: none; }
+
+    @media (max-width: 600px) {
+      .form-grid { grid-template-columns: 1fr; }
+      .rates-grid { grid-template-columns: repeat(2, 1fr); }
+      .stat-selector { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1><span>SPTS</span> Training Calculator</h1>
+      <p>Super Power Training Simulator — Stat Gain &amp; Time-to-Goal</p>
+    </header>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="calc">Calculator</button>
+      <button class="tab-btn" data-tab="goals">Saved Goals (<span id="goalCount">0</span>)</button>
+    </div>
+
+    <section id="tab-calc">
+      <div class="card">
+        <div class="stat-selector">
+          <button class="stat-btn active" data-stat="fist">
+            Fist Strength
+            <span>0.72s / tick</span>
+          </button>
+          <button class="stat-btn" data-stat="body">
+            Body Toughness
+            <span>1.5s / tick</span>
+          </button>
+          <button class="stat-btn" data-stat="psychic">
+            Psychic Power
+            <span>1.5s / tick</span>
+          </button>
+        </div>
+
+        <div class="interval-badge" id="intervalBadge">
+          Tick Interval: 0.72s (Fist Strength)
+        </div>
+
+        <div class="form-grid">
+          <div class="field">
+            <label for="currentStat">Current Stat</label>
+            <input id="currentStat" type="text" placeholder="e.g. 1M or 0" value="0" />
+          </div>
+          <div class="field">
+            <label for="targetStat">Target Stat</label>
+            <input id="targetStat" type="text" placeholder="e.g. 10B" value="10M" />
+          </div>
+          <div class="field full">
+            <label for="gainPerTick">Current Gain / Tick (Total with all gains)</label>
+            <input id="gainPerTick" type="text" placeholder="e.g. 100K" value="100K" />
+            <div class="hint">Supports suffixes: K, M, B, T, Qa, Qi, Sx, Sp, Oc, No, Dc, Ud, Dd</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="eta-box">
+          <div class="eta-label">Estimated Time to Goal</div>
+          <div class="eta-value" id="etaValue">—</div>
+          <div class="hint" id="remainingText" style="margin-top: 6px;"></div>
+        </div>
+
+        <div class="progress-wrap">
+          <div class="progress-head">
+            <span>Progress</span>
+            <span id="progressPct">0%</span>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+        </div>
+
+        <div class="rates-grid">
+          <div class="rate-item">
+            <div class="k">Per Tick</div>
+            <div class="v" id="rateTick">—</div>
+          </div>
+          <div class="rate-item">
+            <div class="k">Per Second</div>
+            <div class="v" id="rateSec">—</div>
+          </div>
+          <div class="rate-item">
+            <div class="k">Per Minute</div>
+            <div class="v" id="rateMin">—</div>
+          </div>
+          <div class="rate-item">
+            <div class="k">Per Hour</div>
+            <div class="v" id="rateHr">—</div>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button class="btn btn-primary" id="saveGoalBtn">Save Goal</button>
+          <button class="btn" id="copyBtn">Copy Summary</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-goals" class="hidden">
+      <div class="card">
+        <div id="goalsList"></div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const STATS = {
+      fist:    { name: "Fist Strength",  interval: 0.72, color: "#ff4d4d", glow: "rgba(255, 77, 77, 0.25)" },
+      body:    { name: "Body Toughness", interval: 1.5,  color: "#38bdf8", glow: "rgba(56, 189, 248, 0.25)" },
+      psychic: { name: "Psychic Power",  interval: 1.5,  color: "#a855f7", glow: "rgba(168, 85, 247, 0.25)" }
+    };
+
+    const SUFFIXES = [
+      ["", 1], ["k", 1e3], ["m", 1e6], ["b", 1e9], ["t", 1e12],
+      ["qa", 1e15], ["qd", 1e15], ["qi", 1e18], ["qn", 1e18],
+      ["sx", 1e21], ["sp", 1e24], ["oc", 1e27], ["no", 1e30],
+      ["dc", 1e33], ["ud", 1e36], ["dd", 1e39]
+    ];
+
+    const FORMAT_SUFFIXES = [
+      [1e39, "Dd"], [1e36, "Ud"], [1e33, "Dc"], [1e30, "No"],
+      [1e27, "Oc"], [1e24, "Sp"], [1e21, "Sx"], [1e18, "Qi"],
+      [1e15, "Qa"], [1e12, "T"],  [1e9, "B"],   [1e6, "M"], [1e3, "K"]
+    ];
+
+    let activeStat = "fist";
+    let goals = JSON.parse(localStorage.getItem("spts_goals") || "[]");
+
+    const el = (id) => document.getElementById(id);
+
+    function parseNum(str) {
+      if (!str) return NaN;
+      const clean = String(str).trim().replace(/,/g, "").toLowerCase();
+      const match = clean.match(/^([0-9]*\.?[0-9]+(?:e[+-]?[0-9]+)?)\s*([a-z]*)$/);
+      if (!match) return NaN;
+      const val = parseFloat(match[1]);
+      const suf = match[2];
+      if (!suf) return val;
+      const found = SUFFIXES.find(([s]) => s === suf);
+      return found ? val * found[1] : NaN;
+    }
+
+    function fmtNum(n) {
+      if (!isFinite(n)) return "—";
+      if (n < 1000) return n.toLocaleString(undefined, { maximumFractionDigits: 2 });
+      for (const [div, suf] of FORMAT_SUFFIXES) {
+        if (n >= div) return (n / div).toFixed(2).replace(/\.00$/, "") + suf;
+      }
+      return n.toExponential(2);
+    }
+
+    function fmtTime(seconds) {
+      if (!isFinite(seconds) || seconds < 0) return "—";
+      if (seconds === 0) return "Goal Reached!";
+      const d = Math.floor(seconds / 86400);
+      const h = Math.floor((seconds % 86400) / 3600);
+      const m = Math.floor((seconds % 3600) / 60);
+      const s = seconds % 60;
+      const parts = [];
+      if (d > 0) parts.push(`${d}d`);
+      if (h > 0) parts.push(`${h}h`);
+      if (m > 0) parts.push(`${m}m`);
+      if (parts.length < 3) parts.push(`${s < 10 && parts.length === 0 ? s.toFixed(1) : Math.floor(s)}s`);
+      return parts.join(" ");
+    }
+
+    function applyTheme() {
+      const cfg = STATS[activeStat];
+      document.documentElement.style.setProperty("--accent", cfg.color);
+      document.documentElement.style.setProperty("--accent-glow", cfg.glow);
+      el("intervalBadge").textContent = `Tick Interval: ${cfg.interval}s (${cfg.name})`;
+      document.querySelectorAll(".stat-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.stat === activeStat);
+      });
+    }
+
+    function calculate() {
+      const cfg = STATS[activeStat];
+      const current = parseNum(el("currentStat").value) || 0;
+      const target = parseNum(el("targetStat").value);
+      const gain = parseNum(el("gainPerTick").value);
+
+      if (isNaN(target) || isNaN(gain) || gain <= 0) {
+        el("etaValue").textContent = "Enter valid numbers";
+        el("remainingText").textContent = "";
+        el("rateTick").textContent = "—";
+        el("rateSec").textContent = "—";
+        el("rateMin").textContent = "—";
+        el("rateHr").textContent = "—";
+        el("progressPct").textContent = "0%";
+        el("progressFill").style.width = "0%";
+        return;
+      }
+
+      const remaining = Math.max(0, target - current);
+      const ticks = remaining / gain;
+      const totalSeconds = ticks * cfg.interval;
+
+      const perSec = gain / cfg.interval;
+      el("rateTick").textContent = fmtNum(gain);
+      el("rateSec").textContent = fmtNum(perSec);
+      el("rateMin").textContent = fmtNum(perSec * 60);
+      el("rateHr").textContent = fmtNum(perSec * 3600);
+
+      el("etaValue").textContent = fmtTime(totalSeconds);
+      el("remainingText").textContent =
+        remaining > 0
+          ? `Remaining: ${fmtNum(remaining)} (${Math.ceil(ticks).toLocaleString()} ticks)`
+          : "You have already reached this target!";
+
+      const pct = target > 0 ? Math.min(100, Math.max(0, (current / target) * 100)) : 0;
+      el("progressPct").textContent = `${pct.toFixed(1)}%`;
+      el("progressFill").style.width = `${pct}%`;
+    }
+
+    function renderGoals() {
+      el("goalCount").textContent = goals.length;
+      const list = el("goalsList");
+      if (goals.length === 0) {
+        list.innerHTML = `<div class="empty">No saved goals yet. Save one from the Calculator tab!</div>`;
+        return;
+      }
+      list.innerHTML = goals.map((g, i) => {
+        const cfg = STATS[g.stat];
+        const rem = Math.max(0, g.target - g.current);
+        const secs = (rem / g.gain) * cfg.interval;
+        return `
+          <div class="goal-item">
+            <div class="goal-info">
+              <h3 style="color:${cfg.color}">${cfg.name}: ${fmtNum(g.current)} → ${fmtNum(g.target)}</h3>
+              <p>Gain: ${fmtNum(g.gain)}/tick (${cfg.interval}s) • ETA: <strong>${fmtTime(secs)}</strong></p>
+            </div>
+            <div class="goal-actions">
+              <button class="btn" onclick="loadGoal(${i})">Load</button>
+              <button class="btn btn-danger" onclick="deleteGoal(${i})">Delete</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    window.loadGoal = (i) => {
+      const g = goals[i];
+      activeStat = g.stat;
+      el("currentStat").value = fmtNum(g.current);
+      el("targetStat").value = fmtNum(g.target);
+      el("gainPerTick").value = fmtNum(g.gain);
+      applyTheme();
+      calculate();
+      switchTab("calc");
+    };
+
+    window.deleteGoal = (i) => {
+      goals.splice(i, 1);
+      localStorage.setItem("spts_goals", JSON.stringify(goals));
+      renderGoals();
+    };
+
+    function switchTab(tab) {
+      document.querySelectorAll(".tab-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.tab === tab);
+      });
+      el("tab-calc").classList.toggle("hidden", tab !== "calc");
+      el("tab-goals").classList.toggle("hidden", tab !== "goals");
+    }
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+
+    document.querySelectorAll(".stat-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        activeStat = btn.dataset.stat;
+        applyTheme();
+        calculate();
+      });
+    });
+
+    ["currentStat", "targetStat", "gainPerTick"].forEach((id) => {
+      el(id).addEventListener("input", calculate);
+    });
+
+    el("saveGoalBtn").addEventListener("click", () => {
+      const current = parseNum(el("currentStat").value) || 0;
+      const target = parseNum(el("targetStat").value);
+      const gain = parseNum(el("gainPerTick").value);
+      if (isNaN(target) || isNaN(gain) || gain <= 0) return;
+      goals.unshift({ stat: activeStat, current, target, gain });
+      localStorage.setItem("spts_goals", JSON.stringify(goals));
+      renderGoals();
+      switchTab("goals");
+    });
+
+    el("copyBtn").addEventListener("click", () => {
+      const cfg = STATS[activeStat];
+      const text = [
+        `SPTS Calculator — ${cfg.name} (${cfg.interval}s/tick)`,
+        `Current: ${el("currentStat").value} | Target: ${el("targetStat").value}`,
+        `Gain/Tick: ${el("rateTick").textContent} | Gain/Hr: ${el("rateHr").textContent}`,
+        `ETA: ${el("etaValue").textContent}`
+      ].join("\n");
+      navigator.clipboard.writeText(text).then(() => {
+        const btn = el("copyBtn");
+        const old = btn.textContent;
+        btn.textContent = "Copied!";
+        setTimeout(() => (btn.textContent = old), 1500);
+      });
+    });
+
+    applyTheme();
+    calculate();
+    renderGoals();
+  </script>
+</body>
+</html>
